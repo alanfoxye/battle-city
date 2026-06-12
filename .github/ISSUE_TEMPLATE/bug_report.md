@@ -8,6 +8,9 @@ labels: bug
 ## Description
 <!-- What went wrong? -->
 
+> New issues trigger the Cursor Cloud Agent automatically (see README).
+> Add label `no-agent` to disable. Add label `cursor-agent` to re-run.
+
 ## Steps to Reproduce
 1.
 2.

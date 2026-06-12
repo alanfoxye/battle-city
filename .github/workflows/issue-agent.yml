@@ -1,0 +1,130 @@
+name: Cursor Agent - Fix Issue
+
+on:
+  issues:
+    types: [opened, labeled]
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: Issue number to fix manually
+        required: true
+        type: string
+
+permissions:
+  issues: write
+  pull-requests: write
+  contents: read
+
+jobs:
+  fix-issue:
+    runs-on: ubuntu-latest
+    if: |
+      github.event_name == 'workflow_dispatch' ||
+      (
+        github.event_name == 'issues' &&
+        github.event.issue.user.type != 'Bot' &&
+        (
+          github.event.action == 'opened' ||
+          (github.event.action == 'labeled' && github.event.label.name == 'cursor-agent')
+        )
+      )
+
+    steps:
+      - name: Resolve issue context
+        id: issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const core = require('@actions/core');
+
+            let issue;
+            if (context.eventName === 'workflow_dispatch') {
+              const num = parseInt('${{ inputs.issue_number }}', 10);
+              const { data } = await github.rest.issues.get({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: num,
+              });
+              issue = data;
+            } else {
+              issue = context.payload.issue;
+            }
+
+            const labels = (issue.labels || []).map((l) => l.name);
+            if (labels.includes('no-agent')) {
+              core.setFailed('Issue has no-agent label — skipped.');
+              return;
+            }
+
+            const ctx = {
+              number: issue.number,
+              title: issue.title,
+              body: issue.body || '',
+              url: issue.html_url,
+            };
+            fs.writeFileSync('issue_context.json', JSON.stringify(ctx));
+            core.setOutput('number', String(issue.number));
+
+      - name: Comment — agent started
+        if: success() && steps.issue.outputs.number
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: parseInt('${{ steps.issue.outputs.number }}', 10),
+              body: [
+                '🤖 **Cursor Cloud Agent 已启动**',
+                '',
+                '正在分析此 Issue 并尝试自动修复。完成后会创建 Pull Request。',
+                '',
+                '> 在 Issue 上加 `no-agent` 标签可阻止自动处理。',
+              ].join('\n'),
+            });
+
+      - name: Set up Python
+        if: success() && steps.issue.outputs.number
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run Cursor Cloud Agent
+        if: success() && steps.issue.outputs.number
+        env:
+          CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          ISSUE_CONTEXT_FILE: issue_context.json
+        run: |
+          pip install cursor-sdk
+          python scripts/fix_issue.py
+
+      - name: Comment — agent finished
+        if: success() && steps.issue.outputs.number
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: parseInt('${{ steps.issue.outputs.number }}', 10),
+              body: '✅ Cursor Agent 已完成。请查看新开的 Pull Request。',
+            });
+
+      - name: Comment — agent failed
+        if: failure() && steps.issue.outputs.number
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: parseInt('${{ steps.issue.outputs.number }}', 10),
+              body: [
+                '❌ Cursor Agent 执行失败。',
+                '',
+                '请检查 [Actions 日志](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})，',
+                '或确认仓库 Secrets 中已配置 `CURSOR_API_KEY`。',
+              ].join('\n'),
+            });

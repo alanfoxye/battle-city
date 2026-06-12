@@ -67,6 +67,36 @@ Or manually:
 gh repo create battle-city --public --source=. --remote=origin --push
 ```
 
+## Automated Issue Fixing (GitHub Actions + Cursor)
+
+New Issues can trigger a **Cursor Cloud Agent** to analyze, fix, and open a PR automatically.
+
+### One-time setup
+
+1. Create an API key at [Cursor Dashboard → Integrations](https://cursor.com/dashboard/integrations)
+2. In GitHub repo **Settings → Secrets and variables → Actions**, add:
+   - Name: `CURSOR_API_KEY`
+   - Value: your `cursor_...` key
+3. Push this repo — workflow file: `.github/workflows/issue-agent.yml`
+
+### How it triggers
+
+| Event | Behavior |
+|-------|----------|
+| **Issue opened** | Agent runs automatically |
+| **Label `cursor-agent` added** | Re-run agent on that issue |
+| **Manual** | Actions → *Cursor Agent - Fix Issue* → Run workflow → enter issue number |
+
+Add label **`no-agent`** to skip automation for a specific issue.
+
+### What happens
+
+1. Agent comments on the Issue: "started"
+2. Cloud Agent clones the repo, fixes the issue, opens a PR
+3. Agent comments: "done" or "failed"
+
+You still review and merge the PR yourself.
+
 ## Contributing via Issues
 
 This project is developed iteratively through **GitHub Issues**. Please use the issue templates:
