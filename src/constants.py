@@ -52,7 +52,8 @@ SPAWN_POINTS = [
     (24 * TILE_SIZE, TILE_SIZE),
 ]
 
-PLAYER_SPAWN = (8 * TILE_SIZE, 24 * TILE_SIZE)
+# Bottom-center clear tile (below base fortification; classic Battle City spawn)
+PLAYER_SPAWN = ((FIELD_SIZE - TANK_SIZE) // 2, (MAP_TILES - 1) * TILE_SIZE)
 
 TILE_CHARS = {
     ".": TileType.EMPTY,
