@@ -2,6 +2,8 @@
 
 Python + Pygame recreation of the classic NES **Battle City** tank battle game.
 
+**Repository:** https://github.com/alanfoxye/battle-city
+
 ## Features (MVP)
 
 - Single-player mode with 3 lives
@@ -84,7 +86,7 @@ When filing a bug, include steps to reproduce and your OS/Python version.
 
 ## Planned Improvements
 
-See GitHub Issues for the backlog after the repository is published. Suggested next steps:
+See [Issues](https://github.com/alanfoxye/battle-city/issues) for the backlog. Suggested next steps:
 
 - Power-up drops from bonus tanks
 - Multiple enemy types and speeds
