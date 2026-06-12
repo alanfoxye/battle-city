@@ -50,6 +50,21 @@ src/
   ai/                Basic enemy AI
 ```
 
+## Publish to GitHub
+
+GitHub CLI is installed. From the project root:
+
+```powershell
+gh auth login
+.\scripts\publish.ps1
+```
+
+Or manually:
+
+```powershell
+gh repo create battle-city --public --source=. --remote=origin --push
+```
+
 ## Contributing via Issues
 
 This project is developed iteratively through **GitHub Issues**. Please use the issue templates:
@@ -69,7 +84,7 @@ When filing a bug, include steps to reproduce and your OS/Python version.
 
 ## Planned Improvements
 
-See [Issues](https://github.com/USER/battle-city/issues) for the backlog. Suggested next steps:
+See GitHub Issues for the backlog after the repository is published. Suggested next steps:
 
 - Power-up drops from bonus tanks
 - Multiple enemy types and speeds
