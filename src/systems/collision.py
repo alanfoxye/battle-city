@@ -46,7 +46,8 @@ def update_bullets(
                 continue
             if rect.colliderect(tank.rect):
                 bullet.deactivate()
-                if tank.is_player != bullet.is_enemy:
+                # Friendly fire off: player bullet hits enemy, enemy bullet hits player
+                if tank.is_player == bullet.is_enemy:
                     tank.destroy()
                     destroyed.append(tank)
                 break

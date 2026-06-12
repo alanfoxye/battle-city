@@ -21,6 +21,7 @@ from src.constants import (
 )
 from src.entities.base import Base
 from src.entities.bullet import Bullet
+from src.entities.explosion import Explosion
 from src.entities.tank import Tank
 from src.map.tilemap import TileMap
 from src.systems.collision import update_bullets
@@ -50,6 +51,7 @@ class Game:
         self.player: Tank | None = None
         self.enemies: list[Tank] = []
         self.bullets: list[Bullet] = []
+        self.explosions: list[Explosion] = []
         self.spawner = EnemySpawner()
         self.ai = EnemyAI()
 
@@ -103,6 +105,7 @@ class Game:
         self.tilemap.load_level(self.level_index)
         self.enemies.clear()
         self.bullets.clear()
+        self.explosions.clear()
         self.spawner.reset()
         self.ai.reset()
 
@@ -189,10 +192,13 @@ class Game:
 
         if base_hit:
             self.tilemap.hit_base()
+            if self.base:
+                self._spawn_explosion(self.base.x + 8, self.base.y + 8)
             self._trigger_game_over("BASE DESTROYED")
             return
 
         for tank in destroyed:
+            self._spawn_explosion(tank.x, tank.y)
             if tank.is_player:
                 self.lives -= 1
                 if self.lives <= 0:
@@ -203,6 +209,10 @@ class Game:
                 self.enemies.remove(tank)
 
         self.bullets = [b for b in self.bullets if b.active]
+
+        for explosion in self.explosions:
+            explosion.update()
+        self.explosions = [e for e in self.explosions if e.active]
 
         alive_enemies = sum(1 for e in self.enemies if e.alive or e.is_spawning)
         if self.spawner.remaining == 0 and alive_enemies == 0:
@@ -225,6 +235,9 @@ class Game:
             tanks.append(self.player)
         tanks.extend(self.enemies)
         return tanks
+
+    def _spawn_explosion(self, x: float, y: float) -> None:
+        self.explosions.append(Explosion(x, y))
 
     def _try_shoot(self, tank: Tank) -> None:
         if not tank.can_shoot:
@@ -329,8 +342,15 @@ class Game:
         for bullet in self.bullets:
             if not bullet.active:
                 continue
-            surf = assets.bullet_enemy if bullet.is_enemy else assets.bullet_player
-            self.field_surface.blit(surf, bullet.rect)
+            sprites = assets.bullet_enemy if bullet.is_enemy else assets.bullet_player
+            surf = sprites[bullet.direction]
+            bx = int(bullet.x) - surf.get_width() // 2
+            by = int(bullet.y) - surf.get_height() // 2
+            self.field_surface.blit(surf, (bx, by))
+
+        for explosion in self.explosions:
+            frame = assets.explosion_frames[explosion.sprite_index]
+            self.field_surface.blit(frame, (int(explosion.x) - 1, int(explosion.y) - 1))
 
         for row in range(MAP_TILES):
             for col in range(MAP_TILES):
