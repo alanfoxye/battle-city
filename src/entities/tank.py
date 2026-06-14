@@ -109,15 +109,8 @@ def _direction_delta(direction: Direction, speed: int) -> tuple[int, int]:
 
 def _can_place(x: float, y: float, tilemap, other_tanks: list[Tank], self_id: int) -> bool:
     rect = pygame.Rect(int(x), int(y), TANK_SIZE, TANK_SIZE)
-    corners = [
-        (rect.left, rect.top),
-        (rect.right - 1, rect.top),
-        (rect.left, rect.bottom - 1),
-        (rect.right - 1, rect.bottom - 1),
-    ]
-    for px, py in corners:
-        tx, ty = px // 16, py // 16
-        if tilemap.is_blocking_tank(tx, ty):
+    for px, py in _collision_points(rect):
+        if tilemap.is_blocking_tank_at_pixel(px, py):
             return False
 
     for other in other_tanks:
@@ -126,3 +119,16 @@ def _can_place(x: float, y: float, tilemap, other_tanks: list[Tank], self_id: in
         if rect.colliderect(other.rect):
             return False
     return True
+
+
+def _collision_points(rect: pygame.Rect) -> list[tuple[int, int]]:
+    return [
+        (rect.left, rect.top),
+        (rect.right - 1, rect.top),
+        (rect.left, rect.bottom - 1),
+        (rect.right - 1, rect.bottom - 1),
+        (rect.centerx, rect.top),
+        (rect.centerx, rect.bottom - 1),
+        (rect.left, rect.centery),
+        (rect.right - 1, rect.centery),
+    ]

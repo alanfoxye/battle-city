@@ -40,37 +40,35 @@ def _draw_nes_tank(
     track: tuple[int, int, int],
     turret: tuple[int, int, int],
 ) -> None:
-    """16x16 NES-style tank: treads, hull, turret, barrel."""
+    """16x16 NES-style tank: treads, hull, turret, barrel (full tile)."""
     surf.fill((0, 0, 0, 0))
     w, h = TILE_SIZE, TILE_SIZE
 
-    # Tracks (left & right columns)
-    for ty in range(2, h - 2):
+    # Tracks — full height, wider than before
+    for ty in range(1, h - 1):
         if ty % 2 == 0:
-            surf.set_at((1, ty), track)
-            surf.set_at((2, ty), track)
-            surf.set_at((w - 2, ty), track)
-            surf.set_at((w - 3, ty), track)
+            for tx in (0, 1, w - 2, w - 1):
+                surf.set_at((tx, ty), track)
 
-    # Hull
-    pygame.draw.rect(surf, body, (3, 3, 10, 10))
-    pygame.draw.rect(surf, track, (3, 3, 10, 2))
-    pygame.draw.rect(surf, track, (3, h - 5, 10, 2))
+    # Hull — nearly full width
+    pygame.draw.rect(surf, body, (2, 2, 12, 12))
+    pygame.draw.rect(surf, track, (2, 2, 12, 2))
+    pygame.draw.rect(surf, track, (2, h - 4, 12, 2))
 
     # Turret
-    pygame.draw.rect(surf, turret, (5, 5, 6, 6))
-    pygame.draw.rect(surf, body, (6, 6, 4, 4))
+    pygame.draw.rect(surf, turret, (4, 4, 8, 8))
+    pygame.draw.rect(surf, body, (5, 5, 6, 6))
 
     # Barrel by facing
     barrel_color = turret
     if direction == Direction.UP:
-        pygame.draw.rect(surf, barrel_color, (7, 0, 2, 6))
+        pygame.draw.rect(surf, barrel_color, (6, 0, 4, 7))
     elif direction == Direction.DOWN:
-        pygame.draw.rect(surf, barrel_color, (7, 10, 2, 6))
+        pygame.draw.rect(surf, barrel_color, (6, 9, 4, 7))
     elif direction == Direction.LEFT:
-        pygame.draw.rect(surf, barrel_color, (0, 7, 6, 2))
+        pygame.draw.rect(surf, barrel_color, (0, 6, 7, 4))
     elif direction == Direction.RIGHT:
-        pygame.draw.rect(surf, barrel_color, (10, 7, 6, 2))
+        pygame.draw.rect(surf, barrel_color, (9, 6, 7, 4))
 
 
 def _draw_bullet(surf: pygame.Surface, direction: Direction, color: tuple[int, int, int]) -> None:

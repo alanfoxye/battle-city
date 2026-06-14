@@ -337,7 +337,7 @@ class Game:
                 continue
             sprites = assets.player_tanks if tank.is_player else assets.enemy_tanks
             sprite = sprites[tank.direction]
-            self.field_surface.blit(sprite, (int(tank.x) - 1, int(tank.y) - 1))
+            self.field_surface.blit(sprite, (int(tank.x), int(tank.y)))
 
         for bullet in self.bullets:
             if not bullet.active:

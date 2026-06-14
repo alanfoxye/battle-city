@@ -60,6 +60,21 @@ class TileMap:
             return self.brick_mask[ty][tx] != 0
         return tile in (TileType.STEEL, TileType.WATER)
 
+    def is_blocking_tank_at_pixel(self, px: int, py: int) -> bool:
+        """Per-quadrant brick collision so destroyed halves do not block tanks."""
+        tx, ty = px // TILE_SIZE, py // TILE_SIZE
+        if tx < 0 or ty < 0 or tx >= MAP_TILES or ty >= MAP_TILES:
+            return True
+        tile = self.terrain[ty][tx]
+        if tile == TileType.STEEL or tile == TileType.WATER:
+            return True
+        if tile == TileType.BRICK:
+            local_x = px % TILE_SIZE
+            local_y = py % TILE_SIZE
+            quadrant = (1 if local_x >= TILE_SIZE // 2 else 0) + (2 if local_y >= TILE_SIZE // 2 else 0)
+            return bool(self.brick_mask[ty][tx] & (1 << quadrant))
+        return False
+
     def is_ice(self, tx: int, ty: int) -> bool:
         if tx < 0 or ty < 0 or tx >= MAP_TILES or ty >= MAP_TILES:
             return False
